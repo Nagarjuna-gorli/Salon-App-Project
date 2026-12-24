@@ -103,16 +103,19 @@ export default function HomePage() {
           </span>
         </Link>
         <section className="mt-8">
-          <div className="flex items-end justify-between">
-            <div>
+          <div className="flex items-start justify-between gap-3 sm:items-end">
+            <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#b86b4b]">
                 Our menu
               </p>
-              <h2 className="mt-1 font-serif text-3xl font-bold">
+              <h2 className="mt-1 font-serif text-2xl font-bold sm:text-3xl">
                 Choose a category
               </h2>
             </div>
-            <Link href="/services" className="text-sm font-bold text-[#b86b4b]">
+            <Link
+              href="/services"
+              className="shrink-0 whitespace-nowrap text-sm font-bold text-[#b86b4b]"
+            >
               View all →
             </Link>
           </div>
