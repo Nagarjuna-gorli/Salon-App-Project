@@ -1,0 +1,128 @@
+{
+  "services": [
+    {
+      "id": "s1",
+      "name": "Classic Haircut",
+      "category": "Hair",
+      "price": 300,
+      "duration": 30,
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "s2",
+      "name": "Premium Hair Spa",
+      "category": "Hair",
+      "price": 800,
+      "duration": 60,
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "s3",
+      "name": "Beard Trim",
+      "category": "Beard",
+      "price": 150,
+      "duration": 30,
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "s4",
+      "name": "Clean Shave",
+      "category": "Beard",
+      "price": 200,
+      "duration": 30,
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "s5",
+      "name": "Fruit Facial",
+      "category": "Skin",
+      "price": 650,
+      "duration": 60,
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "s6",
+      "name": "Face Cleanup",
+      "category": "Skin",
+      "price": 450,
+      "duration": 30,
+      "image": "",
+      "active": true
+    }
+  ],
+  "schedule": {
+    "workingHours": { "start": "09:00", "end": "19:00" },
+    "slotLength": 30,
+    "break": { "start": "13:00", "end": "14:00" },
+    "holidays": ["2026-12-25"]
+  },
+  "bookings": [
+    {
+      "id": "b101",
+      "customerName": "Ravi Kumar",
+      "phone": "9876543210",
+      "serviceIds": ["s1", "s3"],
+      "date": "2026-12-23",
+      "startTime": "16:00",
+      "durationMin": 60,
+      "total": 450,
+      "status": "confirmed",
+      "note": "Please keep the beard short",
+      "history": [
+        { "status": "pending", "at": "2026-12-22T10:00:00" },
+        { "status": "confirmed", "at": "2026-12-22T10:15:00" }
+      ]
+    },
+    {
+      "id": "b102",
+      "customerName": "Anita Rao",
+      "phone": "9123456780",
+      "serviceIds": ["s5"],
+      "date": "2026-12-24",
+      "startTime": "11:00",
+      "durationMin": 60,
+      "total": 650,
+      "status": "pending",
+      "note": "",
+      "history": [{ "status": "pending", "at": "2026-12-23T09:30:00" }]
+    },
+    {
+      "id": "b103",
+      "customerName": "Vikram Shah",
+      "phone": "9988776655",
+      "serviceIds": ["s2"],
+      "date": "2026-12-23",
+      "startTime": "10:00",
+      "durationMin": 60,
+      "total": 800,
+      "status": "completed",
+      "note": "",
+      "history": [
+        { "status": "pending", "at": "2026-12-22T12:00:00" },
+        { "status": "confirmed", "at": "2026-12-22T12:10:00" },
+        { "status": "completed", "at": "2026-12-23T11:15:00" }
+      ]
+    },
+    {
+      "id": "b104",
+      "customerName": "Meera Singh",
+      "phone": "9000012345",
+      "serviceIds": ["s6"],
+      "date": "2026-12-26",
+      "startTime": "15:00",
+      "durationMin": 30,
+      "total": 450,
+      "status": "confirmed",
+      "note": "",
+      "history": [
+        { "status": "pending", "at": "2026-12-23T14:00:00" },
+        { "status": "confirmed", "at": "2026-12-23T14:05:00" }
+      ]
+    }
+  ]
+}
