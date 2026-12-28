@@ -23,4 +23,10 @@ Open `http://localhost:3000`.
 - `lib/store.js` - all localStorage reads and writes
 - `data/seed.json` - first-load seed data
 
-Booking, service, schedule, login, and notification data is stored in browser `localStorage`. Open the customer site and admin panel in separate tabs to test cross-tab updates.
+Booking, service, schedule, login, notification, and booking-draft data is stored in browser `localStorage`. It survives app server restarts when opened at the same origin, unless the browser's site data is cleared. Open the customer site and admin panel in separate tabs to test cross-tab updates.
+
+Availability is offered in 30-minute increments. Breaks, holidays, past times,
+and pending or confirmed bookings are unavailable; the booking is checked
+again under an exclusive Web Lock when submitted, preventing simultaneous
+same-origin tabs from claiming the same slot. Customer and admin pages refresh
+persisted data when their tab regains focus.

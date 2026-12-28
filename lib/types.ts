@@ -39,7 +39,6 @@ export interface Schedule {
     start: string;
     end: string;
   };
-  slotLength: number;
   break: {
     start: string;
     end: string;

@@ -57,7 +57,6 @@
   ],
   "schedule": {
     "workingHours": { "start": "09:00", "end": "19:00" },
-    "slotLength": 30,
     "break": { "start": "13:00", "end": "14:00" },
     "holidays": ["2026-12-25"]
   },

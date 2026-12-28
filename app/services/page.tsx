@@ -5,7 +5,13 @@ import { Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import { getServices } from "../../lib/store";
+import {
+  clearBookingDraft,
+  getCart,
+  getServices,
+  getServicesReturnTo,
+  saveCart,
+} from "../../lib/store";
 import type { Service } from "../../lib/types";
 import { Button, Card, SiteNav, Skeleton } from "../../components/ui";
 
@@ -16,13 +22,9 @@ function ServicesContent() {
   const [services, setServices] = useState<Service[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
+  const refresh = () => {
     const availableServices = getServices();
-    const requestedIds = JSON.parse(
-      sessionStorage.getItem("snipslot.cart") || "[]",
-    );
-    // Load persisted services and the booking cart from browser storage.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    const requestedIds: string[] = getCart();
     setServices(availableServices);
     setSelected(
       requestedIds.filter((id: string) =>
@@ -32,21 +34,28 @@ function ServicesContent() {
       ),
     );
     setLoaded(true);
+  };
+  useEffect(() => {
+    // Load persisted services and the booking cart from browser storage.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("snipslot-change", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("snipslot-change", refresh);
+    };
   }, []);
-  const toggle = (id: string) =>
-    setSelected((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    );
-  const continueToSlot = () => {
-    if (typeof window !== "undefined")
-      window.sessionStorage.setItem("snipslot.cart", JSON.stringify(selected));
+  const toggle = (id: string) => {
+    const next = selected.includes(id)
+      ? selected.filter((item) => item !== id)
+      : [...selected, id];
+    setSelected(next);
+    saveCart(next);
   };
   const goBack = () => {
-    const returnTo = sessionStorage.getItem("snipslot.servicesReturnTo");
-    sessionStorage.removeItem("snipslot.servicesReturnTo");
-    sessionStorage.removeItem("snipslot.cart");
+    const returnTo = getServicesReturnTo();
+    clearBookingDraft();
     router.push(returnTo === "/bookings?tab=past" ? returnTo : "/");
   };
   const visible = services.filter(
@@ -121,7 +130,7 @@ function ServicesContent() {
               </p>
               <p className="font-serif text-xl font-bold">₹{total}</p>
             </div>
-            <Link href="/book/slot" onClick={continueToSlot}>
+            <Link href="/book/slot">
               <Button disabled={!selected.length}>Choose a slot</Button>
             </Link>
           </div>

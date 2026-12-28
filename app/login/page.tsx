@@ -2,7 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getCustomerByPhone, loginUser } from "../../lib/store";
+import {
+  clearBookingReturnTo,
+  getBookingReturnTo,
+  getCustomerByPhone,
+  loginUser,
+} from "../../lib/store";
 import { Button, Input } from "../../components/ui";
 
 export default function LoginPage() {
@@ -17,9 +22,7 @@ export default function LoginPage() {
   useEffect(() => {
     // Read the booking return path from browser session storage.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setReturnToReview(
-      sessionStorage.getItem("snipslot.returnTo") === "/book/review",
-    );
+    setReturnToReview(getBookingReturnTo() === "/book/review");
   }, []);
   const updatePhone = (value: string) => {
     setPhone(value.replace(/\D/g, "").slice(0, 10));
@@ -44,8 +47,8 @@ export default function LoginPage() {
     if (!customerName)
       return setError("Please enter your name to create your account.");
     loginUser(phone, customerName);
-    const destination = sessionStorage.getItem("snipslot.returnTo");
-    sessionStorage.removeItem("snipslot.returnTo");
+    const destination = getBookingReturnTo();
+    clearBookingReturnTo();
     router.replace(destination === "/book/review" ? destination : "/");
   };
   return (

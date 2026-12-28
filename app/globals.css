@@ -9,6 +9,11 @@
     box-sizing: border-box;
 }
 
+html {
+    overflow-x: clip;
+    scrollbar-gutter: stable;
+}
+
 body {
     min-width: 320px;
     margin: 0;

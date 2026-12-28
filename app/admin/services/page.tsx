@@ -26,6 +26,12 @@ export default function AdminServicesPage() {
     // Load persisted services from browser storage.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("snipslot-change", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("snipslot-change", refresh);
+    };
   }, []);
   const edit = (service: Service) => {
     setForm({ ...service });
@@ -91,7 +97,7 @@ export default function AdminServicesPage() {
           </p>
           <h1 className="mt-1 font-serif text-3xl font-bold">Services</h1>
         </div>
-        <Button
+        <Button className="cursor-pointer"
           onClick={() => {
             setForm(blank);
             setError("");
@@ -156,7 +162,7 @@ export default function AdminServicesPage() {
             />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
-          <Button className="w-full" onClick={save}>
+          <Button className="w-full cursor-pointer" onClick={save}>
             Save service
           </Button>
         </div>

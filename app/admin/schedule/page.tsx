@@ -9,10 +9,17 @@ export default function SchedulePage() {
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [holiday, setHoliday] = useState("");
   const [toast, setToast] = useState("");
+  const refresh = () => setSchedule(getSchedule());
   useEffect(() => {
     // Load persisted schedule data from browser storage.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSchedule(getSchedule());
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("snipslot-change", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("snipslot-change", refresh);
+    };
   }, []);
   const save = () => {
     saveSchedule(schedule);
@@ -84,21 +91,6 @@ export default function SchedulePage() {
             }
           />
         </div>
-        <div className="mt-7 max-w-xs">
-          <label className="block text-sm font-semibold">
-            Slot length
-            <select
-              value={schedule.slotLength}
-              onChange={(e) =>
-                setSchedule({ ...schedule, slotLength: Number(e.target.value) })
-              }
-              className="mt-2 h-11 w-full rounded-xl border border-[#ddd2c5] bg-white px-3"
-            >
-              <option value={30}>30 minutes</option>
-              <option value={60}>60 minutes</option>
-            </select>
-          </label>
-        </div>
       </Card>
       <Card className="mt-5 p-6">
         <h2 className="font-serif text-xl font-bold">Holidays</h2>
@@ -152,7 +144,7 @@ export default function SchedulePage() {
           ))}
         </div>
       </Card>
-      <Button className="mt-5" onClick={save}>
+      <Button className="mt-5 cursor-pointer" onClick={save}>
         Save settings
       </Button>
       <Toast message={toast} />

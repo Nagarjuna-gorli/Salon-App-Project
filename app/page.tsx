@@ -11,10 +11,18 @@ export default function HomePage() {
   const router = useRouter();
   const [user, setUser] = useState<Customer | null>(null);
   useEffect(() => {
-    initStore();
+    const refresh = () => {
+      initStore();
+      setUser(getUser());
+    };
     // Load the signed-in customer from browser storage.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUser(getUser());
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("snipslot-change", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("snipslot-change", refresh);
+    };
   }, []);
   const categories = [
     {
@@ -114,7 +122,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/services"
-              className="shrink-0 whitespace-nowrap text-sm font-bold text-[#b86b4b]"
+              className="shrink-0 whitespace-nowrap text-md font-bold text-[#b86b4b] hover:underline hover:text-[#474646]"
             >
               View all →
             </Link>

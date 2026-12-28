@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import {
+  saveBookingNote,
+  saveCart,
+  saveSelectedSlot,
+  saveServicesReturnTo,
   getBookings,
   getServices,
   getUser,
@@ -75,8 +79,10 @@ function MyBookingsContent() {
     }
   };
   const rebook = (booking: Booking) => {
-    sessionStorage.setItem("snipslot.cart", JSON.stringify(booking.serviceIds));
-    sessionStorage.setItem("snipslot.servicesReturnTo", "/bookings?tab=past");
+    saveCart(booking.serviceIds);
+    saveSelectedSlot(null);
+    saveBookingNote("");
+    saveServicesReturnTo("/bookings?tab=past");
     router.push("/services?rebook=1");
   };
   return (

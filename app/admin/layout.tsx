@@ -14,11 +14,19 @@ export default function AdminLayout({
   const router = useRouter();
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (pathname !== "/admin/login" && !getAdmin())
-      router.replace("/admin/login");
+    const checkAdmin = () => {
+      if (pathname !== "/admin/login" && !getAdmin())
+        router.replace("/admin/login");
+      else setReady(true);
+    };
     // Reveal the protected layout after checking persisted admin auth.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    else setReady(true);
+    checkAdmin();
+    window.addEventListener("focus", checkAdmin);
+    window.addEventListener("snipslot-change", checkAdmin);
+    return () => {
+      window.removeEventListener("focus", checkAdmin);
+      window.removeEventListener("snipslot-change", checkAdmin);
+    };
   }, [pathname, router]);
   if (pathname === "/admin/login") return <>{children}</>;
   const nav = [
@@ -60,7 +68,7 @@ export default function AdminLayout({
               logoutAdmin();
               router.push("/admin/login");
             }}
-            className="absolute bottom-5 left-6 text-sm text-[#cfc6be]"
+            className="absolute bottom-5 left-6 text-lg text-[#cfc6be] cursor-pointer"
           >
             Sign out
           </button>

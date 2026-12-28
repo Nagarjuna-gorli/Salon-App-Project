@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { addBooking, getServices, getUser } from "../../../lib/store";
+import {
+  addBooking,
+  clearBookingDraft,
+  getBookingNote,
+  getCart,
+  getSelectedSlot,
+  getServices,
+  getUser,
+  saveBookingNote,
+  saveBookingReturnTo,
+} from "../../../lib/store";
 import type { SelectedSlot, Service } from "../../../lib/types";
 import { Button, Card, SiteNav } from "../../../components/ui";
 
@@ -14,26 +24,32 @@ export default function ReviewPage() {
   const [slot, setSlot] = useState<SelectedSlot | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => {
-    const ids: string[] = JSON.parse(
-      sessionStorage.getItem("snipslot.cart") || "[]",
-    );
-    const chosenSlot: SelectedSlot | null = JSON.parse(
-      sessionStorage.getItem("snipslot.slot") || "null",
-    );
+  const refresh = () => {
+    const ids: string[] = getCart();
+    const chosenSlot: SelectedSlot | null = getSelectedSlot();
     const all = getServices();
-    // Load the booking draft from browser storage.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setServices(all.filter((service: Service) => ids.includes(service.id)));
     setCart(ids);
     setSlot(chosenSlot);
+    setNote(getBookingNote());
+  };
+  useEffect(() => {
+    // Load the booking draft from browser storage.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("snipslot-change", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("snipslot-change", refresh);
+    };
   }, []);
   const total = services.reduce((sum, service) => sum + service.price, 0);
   const duration = services.reduce((sum, service) => sum + service.duration, 0);
-  const confirm = () => {
+  const confirm = async () => {
     const user = getUser();
     if (!user) {
-      sessionStorage.setItem("snipslot.returnTo", "/book/review");
+      saveBookingReturnTo("/book/review");
       router.push("/login");
       return;
     }
@@ -42,7 +58,7 @@ export default function ReviewPage() {
       return;
     }
     try {
-      const booking = addBooking({
+      const booking = await addBooking({
         customerName: user.name,
         phone: user.phone,
         serviceIds: cart,
@@ -53,9 +69,7 @@ export default function ReviewPage() {
         note,
         status: "pending",
       });
-      sessionStorage.removeItem("snipslot.cart");
-      sessionStorage.removeItem("snipslot.slot");
-      sessionStorage.removeItem("snipslot.servicesReturnTo");
+      clearBookingDraft();
       router.push(`/bookings/${booking.id}`);
     } catch (err: unknown) {
       setError(
@@ -117,7 +131,10 @@ export default function ReviewPage() {
               Add a note
               <textarea
                 value={note}
-                onChange={(e) => setNote(e.target.value)}
+                onChange={(e) => {
+                  setNote(e.target.value);
+                  saveBookingNote(e.target.value);
+                }}
                 rows={4}
                 placeholder="Any preferences for the stylist?"
                 className="mt-2 w-full rounded-xl border border-[#ddd2c5] p-3 outline-none focus:border-[#b86b4b]"

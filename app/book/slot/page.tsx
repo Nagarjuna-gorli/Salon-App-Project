@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   getBookings,
+  getCart,
   getSchedule,
   getServices,
   getNextDates,
-  rangesOverlap,
+  isSlotAvailable,
+  saveSelectedSlot,
+  SLOT_LENGTH_MIN,
   timeToMinutes,
 } from "../../../lib/store";
 import { Button, SiteNav, Toast } from "../../../components/ui";
@@ -26,26 +29,36 @@ export default function SlotPage() {
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [toast, setToast] = useState("");
-  useEffect(() => {
+  const refresh = () => {
     const nextDates = getNextDates();
-    const selected: string[] = JSON.parse(
-      sessionStorage.getItem("snipslot.cart") || "[]",
-    );
-    // Load the booking draft and persisted salon data from browser storage.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDates(nextDates);
-    setDate(nextDates[0].value);
-    setCart(selected);
+    setDate((current) =>
+      nextDates.some((item) => item.value === current)
+        ? current
+        : nextDates[0]?.value || "",
+    );
+    setCart(getCart());
     setServices(getServices());
     setSchedule(getSchedule());
     setBookings(getBookings());
+  };
+  useEffect(() => {
+    // Load the booking draft and persisted salon data from browser storage.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("snipslot-change", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("snipslot-change", refresh);
+    };
   }, []);
   const slots: string[] = [];
   if (schedule && date) {
     for (
       let minutes = timeToMinutes(schedule.workingHours.start);
       minutes < timeToMinutes(schedule.workingHours.end);
-      minutes += schedule.slotLength
+      minutes += SLOT_LENGTH_MIN
     ) {
       slots.push(
         `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`,
@@ -56,25 +69,12 @@ export default function SlotPage() {
     .filter((service) => cart.includes(service.id))
     .reduce((sum, service) => sum + service.duration, 0);
   const isUnavailable = (time: string) => {
-    if (!schedule || schedule.holidays.includes(date)) return true;
-    const start = timeToMinutes(time);
-    const now = new Date();
-    const slotDate = new Date(`${date}T${time}:00`);
-    if (slotDate <= now) return true;
-    const breakStart = timeToMinutes(schedule.break.start);
-    const breakEnd = timeToMinutes(schedule.break.end);
-    const end = start + duration;
-    if (start < breakEnd && end > breakStart) return true;
-    return bookings.some(
-      (booking) =>
-        ["pending", "confirmed"].includes(booking.status) &&
-        booking.date === date &&
-        rangesOverlap(booking.startTime, booking.durationMin, time, duration),
-    );
+    return !schedule ||
+      !isSlotAvailable(date, time, duration, schedule, bookings);
   };
   const continueToReview = () => {
     if (!slot) return setToast("Please choose an available time.");
-    sessionStorage.setItem("snipslot.slot", JSON.stringify({ date, slot }));
+    saveSelectedSlot({ date, slot });
     router.push("/book/review");
   };
   if (!cart.length)
