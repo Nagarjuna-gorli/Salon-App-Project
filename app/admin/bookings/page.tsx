@@ -87,7 +87,7 @@ function AdminBookingsContent() {
       <td className="px-4 py-4">
         <button
           onClick={() => openBooking(booking.id)}
-          className="font-semibold text-[#4d443d] hover:text-[#b86b4b]"
+          className="cursor-pointer font-semibold text-[#4d443d] hover:text-[#b86b4b]"
         >
           {booking.customerName}
         </button>

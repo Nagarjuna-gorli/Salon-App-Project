@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { initStore, getUser, logoutUser } from "../lib/store";
 import type { Customer } from "../lib/types";
 import { SiteNav, Card } from "../components/ui";
 
 export default function HomePage() {
-  const router = useRouter();
   const [user, setUser] = useState<Customer | null>(null);
   useEffect(() => {
     const refresh = () => {
@@ -69,7 +67,7 @@ export default function HomePage() {
                     onClick={() => {
                       logoutUser();
                       setUser(null);
-                      router.replace("/login");
+                      window.location.replace("/login");
                     }}
                     className="inline-flex rounded-full bg-[#b86b4b] px-3 py-2 text-sm font-semibold text-white cursor-pointer hover:bg-[#9f593d] transition-color hover:underline "
                   >

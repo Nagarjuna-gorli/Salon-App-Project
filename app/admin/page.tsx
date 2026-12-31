@@ -27,6 +27,9 @@ export default function DashboardPage() {
     ? seededToday
     : bookings
         .filter((booking) => ["pending", "confirmed"].includes(booking.status))
+        .sort((a, b) =>
+          `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`),
+        )
         .slice(0, 5);
   const pending = bookings.filter(
     (booking) => booking.status === "pending",

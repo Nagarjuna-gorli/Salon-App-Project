@@ -10,6 +10,8 @@ import {
 } from "../../lib/store";
 import { Button, Input } from "../../components/ui";
 
+const NAME_PATTERN = /^[A-Za-z ]+$/;
+
 export default function LoginPage() {
   const router = useRouter();
   const [phone, setPhone] = useState("");
@@ -46,6 +48,8 @@ export default function LoginPage() {
     if (!verified) return setError("Verify your phone number first.");
     if (!customerName)
       return setError("Please enter your name to create your account.");
+    if (!savedName && !NAME_PATTERN.test(customerName))
+      return setError("Use letters only for your name.");
     loginUser(phone, customerName);
     const destination = getBookingReturnTo();
     clearBookingReturnTo();
@@ -101,7 +105,15 @@ export default function LoginPage() {
                 label="Your name"
                 autoComplete="off"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setName(value);
+                  setError(
+                    value.trim() && !NAME_PATTERN.test(value.trim())
+                      ? "Use letters only for your name."
+                      : "",
+                  );
+                }}
                 placeholder="Enter your name"
               />
             ))}
