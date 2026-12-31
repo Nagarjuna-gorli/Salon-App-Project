@@ -37,7 +37,6 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'],
-      headless:false, //no need to mention --headed when running the code
     }
   },
 
